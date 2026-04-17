@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PRISM – All Module Flowcharts</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+:root {
+  --bg:#07090f;--surface:#0f1521;--surface2:#141d2e;--border:#1a2540;
+  --super:#f59e0b;--super-bg:rgba(245,158,11,0.08);--super-border:rgba(245,158,11,0.25);
+  --hr:#3b82f6;--hr-bg:rgba(59,130,246,0.08);--hr-border:rgba(59,130,246,0.25);
+  --emp:#10b981;--emp-bg:rgba(16,185,129,0.08);--emp-border:rgba(16,185,129,0.25);
+  --text:#e2e8f0;--muted:#4a5568;--muted2:#64748b;
+  --node-start:#10b981;--node-end:#ef4444;--node-process:#1e40af;
+  --node-decision:#92400e;--node-io:#4c1d95;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;}
+
+/* HEADER */
+.header{padding:36px 48px;background:linear-gradient(135deg,#07090f 0%,#0f1521 50%,#0a0c14 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(59,130,246,0.06) 0%,transparent 70%);pointer-events:none;}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:#93c5fd;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:14px;}
+.header h1{font-size:32px;font-weight:800;background:linear-gradient(135deg,#f8fafc,#93c5fd 50%,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.header p{color:var(--muted2);font-size:13px;}
+.stats{display:flex;gap:24px;margin-top:20px;}
+.stat{display:flex;align-items:center;gap:8px;font-size:12px;}
+.stat-dot{width:8px;height:8px;border-radius:50%;}
+
+/* SIDEBAR + LAYOUT */
+.layout{display:flex;min-height:calc(100vh - 130px);}
+.sidebar{width:280px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;position:sticky;top:0;height:calc(100vh - 130px);}
+.main{flex:1;padding:36px 40px;overflow-x:auto;}
+
+/* SIDEBAR NAV */
+.role-section{padding:16px 0;}
+.role-header{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;}
+.role-header.super{color:var(--super);}
+.role-header.hr{color:var(--hr);}
+.role-header.emp{color:var(--emp);}
+.role-dot{width:6px;height:6px;border-radius:50%;}
+.role-dot.super{background:var(--super);}
+.role-dot.hr{background:var(--hr);}
+.role-dot.emp{background:var(--emp);}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px 9px 32px;font-size:12px;font-weight:500;color:var(--muted2);cursor:pointer;transition:all 0.15s;border-left:2px solid transparent;margin:1px 0;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03);}
+.nav-item.active.super{color:var(--super);border-left-color:var(--super);background:var(--super-bg);}
+.nav-item.active.hr{color:var(--hr);border-left-color:var(--hr);background:var(--hr-bg);}
+.nav-item.active.emp{color:var(--emp);border-left-color:var(--emp);background:var(--emp-bg);}
+.nav-num{font-size:10px;font-family:'JetBrains Mono',monospace;opacity:0.5;min-width:20px;}
+.sidebar-divider{height:1px;background:var(--border);margin:4px 20px;}
+
+/* CONTENT */
+.flowchart-section{display:none;}
+.flowchart-section.active{display:block;}
+.section-header{margin-bottom:28px;}
+.role-tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px;}
+.role-tag.super{background:var(--super-bg);border:1px solid var(--super-border);color:var(--super);}
+.role-tag.hr{background:var(--hr-bg);border:1px solid var(--hr-border);color:var(--hr);}
+.role-tag.emp{background:var(--emp-bg);border:1px solid var(--emp-border);color:var(--emp);}
+.section-title{font-size:24px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.section-desc{color:var(--muted2);font-size:13px;line-height:1.7;max-width:680px;}
+
+/* LEGEND */
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:28px;}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted2);}
+.ls{width:26px;height:16px;border-radius:2px;}
+.ls.se{background:#10b981;border-radius:20px;}
+.ls.pr{background:#1e40af;border:1px solid rgba(59,130,246,0.5);}
+.ls.de{background:#92400e;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);border-radius:0;width:20px;height:20px;}
+.ls.io{background:#4c1d95;clip-path:polygon(8% 0%,100% 0%,92% 100%,0% 100%);}
+.ls.en{background:#ef4444;border-radius:20px;}
+
+/* FLOW CANVAS */
+.flow-canvas{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 32px;overflow-x:auto;}
+.flow{display:flex;flex-direction:column;align-items:center;gap:0;}
+
+/* NODES */
+.n-start,.n-end{border-radius:30px;padding:10px 32px;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;min-width:120px;text-align:center;}
+.n-start{background:var(--node-start);color:#fff;box-shadow:0 0 24px rgba(16,185,129,0.3);}
+.n-end{background:var(--node-end);color:#fff;box-shadow:0 0 24px rgba(239,68,68,0.3);}
+.n-process{background:linear-gradient(135deg,#0f2044,#1e3a5f);border:1px solid rgba(59,130,246,0.4);color:#bfdbfe;border-radius:8px;padding:13px 24px;min-width:280px;max-width:360px;font-size:12px;font-weight:500;text-align:center;line-height:1.5;}
+.n-decision{background:linear-gradient(135deg,#1c0e00,#451a03);border:1px solid rgba(245,158,11,0.4);color:#fde68a;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);width:280px;height:88px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center;padding:0 40px;}
+.n-io{background:linear-gradient(135deg,#1a0b35,#2e1065);border:1px solid rgba(139,92,246,0.4);color:#ddd6fe;clip-path:polygon(6% 0%,100% 0%,94% 100%,0% 100%);padding:13px 36px;min-width:280px;max-width:360px;font-size:12px;font-weight:500;text-align:center;line-height:1.5;}
+.n-action{background:var(--surface2);border:1px solid var(--border);color:var(--muted2);border-radius:6px;padding:10px 20px;min-width:200px;font-size:11px;font-weight:500;text-align:center;line-height:1.4;}
+
+/* CONNECTOR */
+.conn{display:flex;flex-direction:column;align-items:center;}
+.aline{width:2px;height:28px;background:linear-gradient(to bottom,var(--border),rgba(59,130,246,0.4));}
+.ahead{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid rgba(59,130,246,0.5);}
+.alabel{font-size:10px;font-weight:700;letter-spacing:0.5px;padding:2px 10px;border-radius:10px;margin:3px 0;}
+.ly{background:rgba(16,185,129,0.1);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3);}
+.ln{background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);}
+
+/* BRANCH */
+.branches{display:flex;gap:32px;align-items:flex-start;justify-content:center;width:100%;}
+.branch{display:flex;flex-direction:column;align-items:center;}
+.blabel{font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px;margin-bottom:8px;letter-spacing:0.5px;}
+.blabel.y{background:rgba(16,185,129,0.1);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3);}
+.blabel.n{background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);}
+
+/* role-colored process nodes */
+.n-super{background:linear-gradient(135deg,#1c1007,#451a03);border:1px solid rgba(245,158,11,0.35);color:#fde68a;border-radius:8px;padding:11px 22px;min-width:220px;max-width:320px;font-size:11px;font-weight:500;text-align:center;line-height:1.5;}
+.n-hr{background:linear-gradient(135deg,#0c1e3b,#1e3a5f);border:1px solid rgba(59,130,246,0.35);color:#bfdbfe;border-radius:8px;padding:11px 22px;min-width:220px;max-width:320px;font-size:11px;font-weight:500;text-align:center;line-height:1.5;}
+.n-emp{background:linear-gradient(135deg,#052e16,#14532d);border:1px solid rgba(16,185,129,0.35);color:#a7f3d0;border-radius:8px;padding:11px 22px;min-width:220px;max-width:320px;font-size:11px;font-weight:500;text-align:center;line-height:1.5;}
+.n-err{background:linear-gradient(135deg,#3b0a0a,#7f1d1d);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;border-radius:8px;padding:11px 22px;min-width:200px;font-size:11px;font-weight:500;text-align:center;line-height:1.5;}
+
+@media(max-width:768px){.sidebar{display:none;}.main{padding:20px;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="badge">● PRISM System</div>
+  <h1>Complete Module Flowcharts</h1>
+  <p>Wing Assistance Web-Based Payroll System — All 18 Module Flowcharts by Role</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-dot" style="background:#f59e0b"></div><span style="color:#f59e0b;font-weight:700;">Super Administrator</span><span style="color:var(--muted2);margin-left:4px;">4 modules</span></div>
+    <div class="stat"><div class="stat-dot" style="background:#3b82f6"></div><span style="color:#3b82f6;font-weight:700;">Payroll Admin / HR</span><span style="color:var(--muted2);margin-left:4px;">8 modules</span></div>
+    <div class="stat"><div class="stat-dot" style="background:#10b981"></div><span style="color:#10b981;font-weight:700;">Employee</span><span style="color:var(--muted2);margin-left:4px;">6 modules</span></div>
+  </div>
+</div>
+
+<div class="layout">
+<div class="sidebar">
+  <!-- SUPER ADMIN -->
+  <div class="role-section">
+    <div class="role-header super"><div class="role-dot super"></div>Super Administrator</div>
+    <div class="nav-item super active" onclick="show('s1',this,'super')"><span class="nav-num">01</span>User Management</div>
+    <div class="nav-item super" onclick="show('s2',this,'super')"><span class="nav-num">02</span>Configurable Rates</div>
+    <div class="nav-item super" onclick="show('s3',this,'super')"><span class="nav-num">03</span>System Maintenance</div>
+    <div class="nav-item super" onclick="show('s4',this,'super')"><span class="nav-num">04</span>Audit Log Monitoring</div>
+  </div>
+  <div class="sidebar-divider"></div>
+  <!-- HR -->
+  <div class="role-section">
+    <div class="role-header hr"><div class="role-dot hr"></div>Payroll Admin / HR</div>
+    <div class="nav-item hr" onclick="show('h1',this,'hr')"><span class="nav-num">05</span>Employee Management</div>
+    <div class="nav-item hr" onclick="show('h2',this,'hr')"><span class="nav-num">06</span>DTR Management</div>
+    <div class="nav-item hr" onclick="show('h3',this,'hr')"><span class="nav-num">07</span>Attendance Verification</div>
+    <div class="nav-item hr" onclick="show('h4',this,'hr')"><span class="nav-num">08</span>Leave Management</div>
+    <div class="nav-item hr" onclick="show('h5',this,'hr')"><span class="nav-num">09</span>Payroll Computation</div>
+    <div class="nav-item hr" onclick="show('h6',this,'hr')"><span class="nav-num">10</span>Payroll Management</div>
+    <div class="nav-item hr" onclick="show('h7',this,'hr')"><span class="nav-num">11</span>Report Generation</div>
+    <div class="nav-item hr" onclick="show('h8',this,'hr')"><span class="nav-num">12</span>Payslip Generation</div>
+  </div>
+  <div class="sidebar-divider"></div>
+  <!-- EMPLOYEE -->
+  <div class="role-section">
+    <div class="role-header emp"><div class="role-dot emp"></div>Employee</div>
+    <div class="nav-item emp" onclick="show('e1',this,'emp')"><span class="nav-num">13</span>Clock In / Clock Out</div>
+    <div class="nav-item emp" onclick="show('e2',this,'emp')"><span class="nav-num">14</span>DTR Viewing</div>
+    <div class="nav-item emp" onclick="show('e3',this,'emp')"><span class="nav-num">15</span>Attendance Correction</div>
+    <div class="nav-item emp" onclick="show('e4',this,'emp')"><span class="nav-num">16</span>Leave Application</div>
+    <div class="nav-item emp" onclick="show('e5',this,'emp')"><span class="nav-num">17</span>Payslip Viewing</div>
+    <div class="nav-item emp" onclick="show('e6',this,'emp')"><span class="nav-num">18</span>Profile Management</div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ============================================================ -->
+<!-- SUPER ADMIN -->
+<!-- ============================================================ -->
+
+<!-- S1: User Management -->
+<div class="flowchart-section active" id="fc-s1">
+  <div class="section-header">
+    <div class="role-tag super">⚙ Super Administrator</div>
+    <div class="section-title">User Management</div>
+    <div class="section-desc">The Super Administrator creates, updates, and deactivates user accounts and assigns role-based access permissions for all system users.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Super Admin Opens User Management Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Select Action</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel y">CREATE</div>
+        <div class="n-super">Enter New User Details</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-super">Assign Role & Permissions</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:200px;height:76px;font-size:10px">Details Valid?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="min-width:130px;font-size:10px">Show Validation Error</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-super" style="min-width:130px;font-size:10px">Save New Account</div></div>
+        </div>
+      </div>
+      <div class="branch">
+        <div class="blabel y" style="background:rgba(59,130,246,0.1);color:#93c5fd;border-color:rgba(59,130,246,0.3)">UPDATE</div>
+        <div class="n-hr">Search & Select User</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Modify Details / Role</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Save Changes</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr" style="font-size:10px">System Updates Record</div>
+      </div>
+      <div class="branch">
+        <div class="blabel n">DEACTIVATE</div>
+        <div class="n-err" style="min-width:160px">Search & Select User</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:200px;height:76px;font-size:10px">Confirm Deactivation?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-action" style="min-width:100px;font-size:10px">Cancel</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-err" style="min-width:130px;font-size:10px">Deactivate Account</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-process">Log Action in Audit Trail</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Display Success Confirmation</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- S2: Configurable Rates -->
+<div class="flowchart-section" id="fc-s2">
+  <div class="section-header">
+    <div class="role-tag super">⚙ Super Administrator</div>
+    <div class="section-title">Configurable Rates Management</div>
+    <div class="section-desc">The Super Administrator manages and updates government-mandated contribution rates, tax tables, and internal compensation policies without modifying the source code.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Super Admin Opens Configurable Rates Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Select Rate Category</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch"><div class="blabel y" style="font-size:9px">SSS</div><div class="n-super" style="min-width:140px;font-size:10px">View SSS Table</div></div>
+      <div class="branch"><div class="blabel y" style="font-size:9px">PHILHEALTH</div><div class="n-super" style="min-width:140px;font-size:10px">View PhilHealth Table</div></div>
+      <div class="branch"><div class="blabel y" style="font-size:9px">PAG-IBIG</div><div class="n-super" style="min-width:140px;font-size:10px">View Pag-IBIG Table</div></div>
+      <div class="branch"><div class="blabel y" style="font-size:9px">TAX</div><div class="n-super" style="min-width:140px;font-size:10px">View Tax Table</div></div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-io">Admin Inputs / Modifies Rate Values</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Values Valid & Within Range?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-err">Show Validation Error</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-super">Prompt Admin to Correct Values</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-process">Save Updated Rate Configuration</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Apply New Rates to Payroll Engine</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Log Rate Change in Audit Trail</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io">Display Success Confirmation</div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- S3: System Maintenance -->
+<div class="flowchart-section" id="fc-s3">
+  <div class="section-header">
+    <div class="role-tag super">⚙ Super Administrator</div>
+    <div class="section-title">System Maintenance & Updates</div>
+    <div class="section-desc">The Super Administrator oversees scheduled maintenance, applies system updates, security patches, and manages automated data backup procedures.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Super Admin Opens Maintenance Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Select Maintenance Type</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px">SYSTEM UPDATE</div>
+        <div class="n-super" style="min-width:160px;font-size:10px">Review Available Updates</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:180px;height:76px;font-size:10px">Update Required?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-action" style="font-size:10px;min-width:100px">No Action Needed</div></div>
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-super" style="min-width:140px;font-size:10px">Schedule Maintenance Window</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-super" style="min-width:140px;font-size:10px">Apply Updates & Patches</div>
+          </div>
+        </div>
+      </div>
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px;background:rgba(139,92,246,0.1);color:#c4b5fd;border-color:rgba(139,92,246,0.3)">DATA BACKUP</div>
+        <div class="n-io" style="min-width:160px;font-size:10px">Initiate Backup Process</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process" style="min-width:160px;font-size:10px">System Creates Data Snapshot</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:180px;height:76px;font-size:10px">Backup Successful?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:120px">Log Error & Notify Admin</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-super" style="font-size:10px;min-width:120px">Store Backup File Securely</div></div>
+        </div>
+      </div>
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px;background:rgba(16,185,129,0.1);color:#6ee7b7;border-color:rgba(16,185,129,0.3)">PERFORMANCE</div>
+        <div class="n-emp" style="min-width:160px;font-size:10px">Run Performance Diagnostics</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:180px;height:76px;font-size:10px">Issues Detected?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-action" style="font-size:10px;min-width:120px">System Running Normally</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-emp" style="font-size:10px;min-width:120px">Optimize & Resolve Issues</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-process">Log Maintenance Activity in Audit Trail</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Display Maintenance Summary Report</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- S4: Audit Log -->
+<div class="flowchart-section" id="fc-s4">
+  <div class="section-header">
+    <div class="role-tag super">⚙ Super Administrator</div>
+    <div class="section-title">Audit Log Monitoring</div>
+    <div class="section-desc">The Super Administrator views and monitors all user activities, data modifications, and administrative actions within the system to ensure accountability and security compliance.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Super Admin Opens Audit Log Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Set Filter Parameters (Date, User, Action Type)</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Retrieves Matching Log Records</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Records Found?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-super">Display "No Records Found"</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-super">Prompt Admin to Adjust Filters</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-process">Display Audit Log Table</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">Suspicious Activity Detected?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-err">Flag the Suspicious Entry</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-super">Take Appropriate Action (Lock/Review)</div>
+          </div>
+          <div class="branch">
+            <div class="blabel n">NO</div>
+            <div class="n-super">Continue Monitoring</div>
+          </div>
+        </div>
+        <div class="conn"><div class="aline" style="height:16px"></div><div class="ahead"></div></div>
+        <div class="n-decision">Export Log?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel y">YES</div><div class="n-io">Export Audit Log as PDF / CSV</div></div>
+          <div class="branch"><div class="blabel n">NO</div><div class="n-action">View Only</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAYROLL ADMIN / HR -->
+<!-- ============================================================ -->
+
+<!-- H1: Employee Management -->
+<div class="flowchart-section" id="fc-h1">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">Employee Management</div>
+    <div class="section-desc">The Payroll Admin / HR manages employee profiles, employment details, salary grades, and handles onboarding and offboarding of employees in the system.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens Employee Management Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Select Action</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px">ADD EMPLOYEE</div>
+        <div class="n-hr" style="min-width:160px;font-size:10px">Enter Employee Personal Info</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr" style="min-width:160px;font-size:10px">Set Position, Salary & Work Type</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:180px;height:76px;font-size:10px">Details Complete?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:120px">Show Required Fields Error</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-hr" style="font-size:10px;min-width:120px">Save Employee Record</div></div>
+        </div>
+      </div>
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px;background:rgba(245,158,11,0.1);color:#fde68a;border-color:rgba(245,158,11,0.3)">UPDATE INFO</div>
+        <div class="n-super" style="min-width:160px;font-size:10px">Search Employee by Name / ID</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-super" style="min-width:160px;font-size:10px">Modify Employee Details</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-super" style="min-width:160px;font-size:10px">Save Changes</div>
+      </div>
+      <div class="branch">
+        <div class="blabel n" style="font-size:9px">OFFBOARD</div>
+        <div class="n-err" style="min-width:160px;font-size:10px">Search & Select Employee</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:180px;height:76px;font-size:10px">Confirm Offboarding?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-action" style="font-size:10px;min-width:100px">Cancel</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-err" style="font-size:10px;min-width:120px">Set Status to Inactive</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-io">Display Updated Employee List</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- H2: DTR Management -->
+<div class="flowchart-section" id="fc-h2">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">DTR Management</div>
+    <div class="section-desc">The Payroll Admin / HR monitors, reviews, and manages all employee attendance records, processes exceptions, and approves or rejects correction requests.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens DTR Management Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select Employee & Pay Period to Review</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Displays DTR Records</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Attendance Exceptions Found? (Absent / Late / Undertime)</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-hr">Flag Exceptions in DTR</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Compute Deduction Values</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:220px;height:80px;font-size:10px">Pending Correction Requests?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-hr" style="font-size:10px;min-width:160px">Review Correction Request</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-decision" style="width:180px;height:76px;font-size:10px">Approve Request?</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="branches">
+              <div class="branch"><div class="blabel y">YES</div><div class="n-hr" style="font-size:10px;min-width:130px">Update DTR Record</div></div>
+              <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:130px">Reject & Notify Employee</div></div>
+            </div>
+          </div>
+          <div class="branch">
+            <div class="blabel n">NO</div>
+            <div class="n-hr" style="font-size:10px;min-width:160px">Keep Current DTR Values</div>
+          </div>
+        </div>
+      </div>
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-hr">DTR Records Are Complete</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Mark DTR as Verified</div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-process">Finalize DTR for Payroll Processing</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- H3: Attendance Verification -->
+<div class="flowchart-section" id="fc-h3">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">Attendance Verification Monitoring</div>
+    <div class="section-desc">The Payroll Admin / HR oversees and validates attendance submissions from both office-based employees via ZKTeco and remote employees via GPS and selfie capture.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens Attendance Verification Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select Date Range & Employee Filter</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Loads Attendance Submissions</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Employee Work Type?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px">OFFICE-BASED</div>
+        <div class="n-hr" style="min-width:180px;font-size:10px">View ZKTeco Biometric Sync Logs</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:200px;height:76px;font-size:10px">Sync Data Complete?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:140px">Flag Missing Biometric Entry</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-hr" style="font-size:10px;min-width:140px">Mark as Verified</div></div>
+        </div>
+      </div>
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px;background:rgba(139,92,246,0.1);color:#c4b5fd;border-color:rgba(139,92,246,0.3)">REMOTE / WFH</div>
+        <div class="n-io" style="min-width:180px;font-size:10px">View Selfie Photo & GPS Location</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:200px;height:76px;font-size:10px">Photo & Location Valid?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:140px">Flag Suspicious Entry</div></div>
+          <div class="branch"><div class="blabel y">YES</div><div class="n-hr" style="font-size:10px;min-width:140px">Mark as Verified</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-process">Update Attendance Verification Status</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Display Verification Summary</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- H4: Leave Management -->
+<div class="flowchart-section" id="fc-h4">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">Leave Management</div>
+    <div class="section-desc">The Payroll Admin / HR reviews and approves or rejects employee leave applications and ensures approved leaves are reflected in the DTR and payroll records.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens Leave Management Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Displays Pending Leave Applications</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Pending Applications Exist?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-hr">No Pending Applications — View Leave History</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-io">Select Leave Application to Review</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">View Leave Details, Type & Dates</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">Leave Application Approved?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch">
+            <div class="blabel n">NO</div>
+            <div class="n-err">Mark Application as Rejected</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-io">Notify Employee — Leave Rejected</div>
+          </div>
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-hr">Mark Application as Approved</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-hr">Deduct from Employee Leave Balance</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-hr">Reflect Approved Leave on DTR</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-io">Notify Employee — Leave Approved</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- H5: Payroll Computation -->
+<div class="flowchart-section" id="fc-h5">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">Payroll Computation</div>
+    <div class="section-desc">The system automatically calculates employee wages based on rendered hours, overtime, holiday pay, night differential, and applicable government deductions.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens Payroll Computation Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select Pay Period & Employee Group</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Retrieves Verified DTR Records</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">All DTR Records Verified?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-err">Flag Unverified Records</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Return to DTR Management for Correction</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-process">Compute Rendered Regular Hours</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Apply Overtime / Holiday Pay / Night Differential</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Compute Gross Pay</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Deduct SSS / PhilHealth / Pag-IBIG / Withholding Tax</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Apply Other Deductions (Loans, Absences)</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Compute Net Pay</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io">Display Payroll Computation Summary</div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- H6: Payroll Management -->
+<div class="flowchart-section" id="fc-h6">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">Payroll Management</div>
+    <div class="section-desc">The Payroll Admin / HR reviews, validates, and finalizes the computed payroll for each pay period, managing adjustments and corrections before disbursement.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens Payroll Management Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Displays Computed Payroll for Review</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Adjustments / Corrections Needed?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-hr">Identify Records for Adjustment</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io">Input Correction / Adjustment Values</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">System Recalculates Affected Payroll</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Review Updated Payroll Values</div>
+      </div>
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-hr">Payroll Values Confirmed Correct</div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-decision">Finalize & Lock Payroll?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-hr">Save as Draft for Further Review</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-process">Lock Payroll — No Further Edits Allowed</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">Mark Payroll Period as Finalized</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io">Notify HR — Payroll Ready for Disbursement</div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- H7: Report Generation -->
+<div class="flowchart-section" id="fc-h7">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">Report Generation</div>
+    <div class="section-desc">The Payroll Admin / HR generates comprehensive payroll summary reports, contribution reports, and other documents that can be exported and saved in PDF format.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens Report Generation Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select Report Type (Payroll Summary / Contributions / Attendance)</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Set Parameters: Pay Period, Department, Employee</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Retrieves Finalized Payroll & Attendance Data</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Data Available for Selected Parameters?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-err">Show "No Data Found" Message</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Prompt HR to Adjust Parameters</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-process">Generate Report on Screen</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io">Preview Report in System</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">Export to PDF?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel y">YES</div><div class="n-io">Generate & Download PDF File</div></div>
+          <div class="branch"><div class="blabel n">NO</div><div class="n-hr">View Only on Screen</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- H8: Payslip Generation -->
+<div class="flowchart-section" id="fc-h8">
+  <div class="section-header">
+    <div class="role-tag hr">◈ Payroll Admin / HR</div>
+    <div class="section-title">Payslip Generation</div>
+    <div class="section-desc">The Payroll Admin / HR produces individual employee payslips itemizing earnings, deductions, and net pay, which can be exported as PDF and distributed to employees.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">HR Opens Payslip Generation Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select Pay Period & Employee(s)</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Retrieves Finalized Payroll Data</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Payroll Finalized for Selected Period?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-err">Show "Payroll Not Yet Finalized" Warning</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-hr">Return to Payroll Management</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-process">Generate Individual Payslips</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io">Preview Payslip(s) in System</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">Generate for All or Individual?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel y" style="font-size:9px">ALL</div><div class="n-hr" style="font-size:10px;min-width:160px">Batch Generate All Payslips</div><div class="conn"><div class="aline"></div><div class="ahead"></div></div><div class="n-io" style="font-size:10px;min-width:160px">Download All as ZIP / PDF</div></div>
+          <div class="branch"><div class="blabel y" style="font-size:9px">INDIVIDUAL</div><div class="n-hr" style="font-size:10px;min-width:160px">Select Specific Employee</div><div class="conn"><div class="aline"></div><div class="ahead"></div></div><div class="n-io" style="font-size:10px;min-width:160px">Download Single PDF Payslip</div></div>
+        </div>
+        <div class="conn"><div class="aline" style="height:16px"></div><div class="ahead"></div></div>
+        <div class="n-hr">Payslips Made Available to Employees</div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- EMPLOYEE -->
+<!-- ============================================================ -->
+
+<!-- E1: Clock In/Out -->
+<div class="flowchart-section" id="fc-e1">
+  <div class="section-header">
+    <div class="role-tag emp">◉ Employee</div>
+    <div class="section-title">Clock In / Clock Out</div>
+    <div class="section-desc">Employees record their attendance either through ZKTeco biometric devices (office-based) or through GPS geolocation and selfie photo capture (remote/WFH).</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Employee Logs In to PRISM</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Employee Work Setup?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px">OFFICE-BASED</div>
+        <div class="n-emp" style="min-width:180px;font-size:10px">Employee Approaches ZKTeco Device</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-emp" style="min-width:180px;font-size:10px">Scans Fingerprint on Device</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:200px;height:76px;font-size:10px">Fingerprint Recognized?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:130px">Device Prompts Retry</div></div>
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-emp" style="font-size:10px;min-width:150px">Device Records Time-In/Out</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-emp" style="font-size:10px;min-width:150px">PRISM Syncs ZKTeco Data</div>
+          </div>
+        </div>
+      </div>
+      <div class="branch">
+        <div class="blabel y" style="font-size:9px;background:rgba(139,92,246,0.1);color:#c4b5fd;border-color:rgba(139,92,246,0.3)">REMOTE / WFH</div>
+        <div class="n-emp" style="min-width:180px;font-size:10px">Employee Clicks "Clock In" on PRISM</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io" style="min-width:180px;font-size:10px">System Requests Camera & GPS</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision" style="width:200px;height:76px;font-size:10px">Permissions Granted?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:130px">Show Permission Error</div></div>
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-emp" style="font-size:10px;min-width:150px">Capture Selfie Photo</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-emp" style="font-size:10px;min-width:150px">Capture GPS Location</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-decision" style="width:170px;height:70px;font-size:10px">GPS Valid?</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="branches">
+              <div class="branch"><div class="blabel n">NO</div><div class="n-err" style="font-size:10px;min-width:110px">Prompt Re-Capture</div></div>
+              <div class="branch"><div class="blabel y">YES</div><div class="n-emp" style="font-size:10px;min-width:130px">Record Time-In with Photo & GPS</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-process">Save Attendance Entry to DTR</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Employee Receives Clock-In Confirmation</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- E2: DTR Viewing -->
+<div class="flowchart-section" id="fc-e2">
+  <div class="section-header">
+    <div class="role-tag emp">◉ Employee</div>
+    <div class="section-title">DTR Viewing</div>
+    <div class="section-desc">Employees can view their own attendance records, including time-in and time-out logs, absences, tardiness, and undertime entries for any given pay period.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Employee Opens DTR Viewing Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select Pay Period or Date Range</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Retrieves Employee's DTR Records</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">DTR Records Available?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-emp">Display "No Records Found" for Selected Period</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-io">Display Daily Time-In / Time-Out Logs</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-io">Display Absences, Tardiness & Undertime Flags</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">Employee Sees an Error in DTR?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch"><div class="blabel y">YES</div><div class="n-emp">Proceed to Attendance Correction Request Module</div></div>
+          <div class="branch"><div class="blabel n">NO</div><div class="n-emp">DTR Reviewed — No Action Needed</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- E3: Attendance Correction -->
+<div class="flowchart-section" id="fc-e3">
+  <div class="section-header">
+    <div class="role-tag emp">◉ Employee</div>
+    <div class="section-title">Attendance Correction Request</div>
+    <div class="section-desc">Employees submit requests for corrections to their attendance records in cases of missed punches or system errors, subject to approval by the Payroll Admin / HR.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Employee Opens Attendance Correction Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select DTR Entry with Error</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Input Correct Time & Reason for Correction</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Request Form Complete?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-err">Show Required Fields Error</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-emp">Prompt Employee to Complete Form</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-emp">Submit Correction Request</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">System Notifies Payroll Admin / HR</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-emp">Request Status Set to "Pending"</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">HR Decision Received?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch">
+            <div class="blabel y" style="font-size:9px">APPROVED</div>
+            <div class="n-emp" style="font-size:10px;min-width:160px">DTR Record Updated</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-io" style="font-size:10px;min-width:160px">Employee Notified — Approved</div>
+          </div>
+          <div class="branch">
+            <div class="blabel n" style="font-size:9px">REJECTED</div>
+            <div class="n-err" style="font-size:10px;min-width:160px">Original DTR Retained</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-io" style="font-size:10px;min-width:160px">Employee Notified — Rejected</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- E4: Leave Application -->
+<div class="flowchart-section" id="fc-e4">
+  <div class="section-header">
+    <div class="role-tag emp">◉ Employee</div>
+    <div class="section-title">Leave Application</div>
+    <div class="section-desc">Employees file leave applications, view their remaining leave balance, and track the status of their submitted requests through the system.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Employee Opens Leave Application Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">View Current Leave Balance</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Fill Out Leave Form (Type, Date Range, Reason)</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Validates Leave Balance vs. Requested Days</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Sufficient Leave Balance?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-err">Show Insufficient Balance Warning</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-emp">Employee Adjusts or Cancels Request</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-emp">Submit Leave Application</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-process">System Notifies Payroll Admin / HR</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-emp">Application Status Set to "Pending"</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">HR Decision Received?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch">
+            <div class="blabel y" style="font-size:9px">APPROVED</div>
+            <div class="n-emp" style="font-size:10px;min-width:160px">Leave Balance Deducted</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-emp" style="font-size:10px;min-width:160px">DTR Updated with Leave</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-io" style="font-size:10px;min-width:160px">Employee Notified — Approved</div>
+          </div>
+          <div class="branch">
+            <div class="blabel n" style="font-size:9px">REJECTED</div>
+            <div class="n-err" style="font-size:10px;min-width:160px">No Balance Deducted</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-io" style="font-size:10px;min-width:160px">Employee Notified — Rejected</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- E5: Payslip Viewing -->
+<div class="flowchart-section" id="fc-e5">
+  <div class="section-header">
+    <div class="role-tag emp">◉ Employee</div>
+    <div class="section-title">Payslip Viewing</div>
+    <div class="section-desc">Employees can view and download their individual payslips for each pay period in PDF format for personal recordkeeping and reference.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Employee Opens Payslip Viewing Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">Select Pay Period</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">System Retrieves Employee Payslip for Selected Period</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Payslip Available?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-err">Display "Payslip Not Yet Available"</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-emp">Prompt Employee to Check Back Later</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-io">Display Payslip (Earnings, Deductions, Net Pay)</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">Download as PDF?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-emp">Generate PDF Payslip</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-io">Save / Download PDF to Device</div>
+          </div>
+          <div class="branch">
+            <div class="blabel n">NO</div>
+            <div class="n-emp">View Only on Screen</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+<!-- E6: Profile Management -->
+<div class="flowchart-section" id="fc-e6">
+  <div class="section-header">
+    <div class="role-tag emp">◉ Employee</div>
+    <div class="section-title">Profile Management</div>
+    <div class="section-desc">Employees can view their personal and employment information on file and submit requests for updates or corrections to their profile details, subject to HR approval.</div>
+  </div>
+  <div class="legend"><div class="legend-item"><div class="ls se"></div>Start/End</div><div class="legend-item"><div class="ls pr"></div>Process</div><div class="legend-item"><div class="ls de"></div>Decision</div><div class="legend-item"><div class="ls io"></div>Input/Output</div></div>
+  <div class="flow-canvas"><div class="flow">
+    <div class="n-start">START</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-process">Employee Opens Profile Management Module</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-io">View Personal & Employment Information</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="n-decision">Employee Wants to Update Information?</div>
+    <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+    <div class="branches">
+      <div class="branch">
+        <div class="blabel n">NO</div>
+        <div class="n-emp">View Only — No Changes Needed</div>
+      </div>
+      <div class="branch">
+        <div class="blabel y">YES</div>
+        <div class="n-io">Input Updated Information & Reason for Change</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="n-decision">Update Request Complete?</div>
+        <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+        <div class="branches">
+          <div class="branch">
+            <div class="blabel n">NO</div>
+            <div class="n-err">Show Required Fields Error</div>
+          </div>
+          <div class="branch">
+            <div class="blabel y">YES</div>
+            <div class="n-emp">Submit Update Request to HR</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-process">System Notifies HR of Profile Update Request</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-emp">Request Status Set to "Pending"</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="n-decision">HR Approves Update?</div>
+            <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+            <div class="branches">
+              <div class="branch">
+                <div class="blabel y">YES</div>
+                <div class="n-emp" style="font-size:10px;min-width:160px">Profile Updated in System</div>
+                <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+                <div class="n-io" style="font-size:10px;min-width:160px">Employee Notified — Updated</div>
+              </div>
+              <div class="branch">
+                <div class="blabel n">NO</div>
+                <div class="n-err" style="font-size:10px;min-width:160px">Profile Unchanged</div>
+                <div class="conn"><div class="aline"></div><div class="ahead"></div></div>
+                <div class="n-io" style="font-size:10px;min-width:160px">Employee Notified — Rejected</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="conn"><div class="aline" style="height:20px"></div><div class="ahead"></div></div>
+    <div class="n-end">END</div>
+  </div></div>
+</div>
+
+</div><!-- end main -->
+</div><!-- end layout -->
+
+<script>
+function show(id, el, role) {
+  document.querySelectorAll('.flowchart-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active','super','hr','emp'));
+  document.getElementById('fc-' + id).classList.add('active');
+  el.classList.add('active', role);
+}
+</script>
+</body>
+</html>
